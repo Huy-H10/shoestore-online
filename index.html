@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ShoeStore Online</title>
+<meta name="claude:search" content="ShoeStore Online là website thương mại điện tử bán giày thể thao dạng demo. Khách hàng lọc giày theo size 36–45, màu, giá, thêm vào giỏ, đặt hàng COD hoặc PayOS giả lập; quản trị viên duyệt đơn và quản lý tồn kho. Giao diện sáng/tối, responsive, giống một cửa hàng giày online.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14171f;--mu:#6b7280;--bd:#e3e6eb;--ac:#e8590c;--ac2:#fff;--ok:#2f9e44;--er:#e03131;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101216;--card:#1a1d24;--tx:#eef0f4;--mu:#9aa1ae;--bd:#2a2e38;--ac:#ff8a3d;--ac2:#1a1204;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--card:#1a1d24;--tx:#eef0f4;--mu:#9aa1ae;--bd:#2a2e38;--ac:#ff8a3d;--ac2:#1a1204;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;color:var(--ac);cursor:pointer}
+nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+nav a,button,select,input{font:inherit}
+nav a{padding:6px 12px;border-radius:8px;cursor:pointer;color:var(--mu)}nav a.on{background:var(--bg);color:var(--tx);font-weight:600}
+button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 14px;border-radius:8px;cursor:pointer}
+button.p{background:var(--ac);color:var(--ac2);border-color:var(--ac);font-weight:600}button.d{color:var(--er)}button:disabled{opacity:.4;cursor:not-allowed}
+select,input{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;max-width:100%}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(120deg,var(--ac),#f59f00);color:#fff;border-radius:16px;padding:26px;margin-bottom:16px}.hero h1{margin:0 0 4px;font-size:26px}
+.lay{display:grid;grid-template-columns:220px 1fr;gap:16px}@media(max-width:760px){.lay{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.pc{cursor:pointer;padding:0;overflow:hidden}.pc .im{background:var(--bg);padding:14px}.pc .in{padding:10px 14px 14px}
+.mu{color:var(--mu);font-size:13px}.pr{font-weight:700;color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{padding:4px 10px;border:1px solid var(--bd);border-radius:999px;cursor:pointer;background:var(--card);font-size:13px}.chip.on{background:var(--ac);color:var(--ac2);border-color:var(--ac)}.chip.x{opacity:.35;text-decoration:line-through;pointer-events:none}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #0004;vertical-align:-2px;margin-right:4px}
+h3{margin:0 0 8px}label{display:block;font-weight:600;font-size:13px;margin-top:8px}
+.bg{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--bd)}
+.ok{color:var(--ok)}.er{color:var(--er)}
+.ov{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}.md{max-width:620px;width:100%;max-height:90vh;overflow:auto}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:30;display:none}
+</style>
+</head>
+<body>
+<header>
+ <span class="logo" onclick="go('shop')">👟 ShoeStore</span>
+ <nav id="nav"></nav>
+ <select id="role" onchange="setRole(this.value)"><option value="guest">Chưa đăng nhập</option><option value="customer">Khách hàng (Minh)</option><option value="admin">Quản trị viên</option></select>
+ <button onclick="go('cart')">🛒 Giỏ <b id="cc">0</b></button>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString('vi-VN')+'₫';
+const SIZES=[36,37,38,39,40,41,42,43,44,45],COL={'Đen':'#222','Trắng':'#f1f1f1','Đỏ':'#d9363e','Xanh':'#2b6cb0','Xám':'#8a8f98'};
+const ST={pending:'Chờ xác nhận',confirmed:'Đã xác nhận',shipping:'Đang giao',done:'Hoàn thành',cancelled:'Đã hủy',expired:'Hết hạn'};
+const PS={unpaid:'Chưa thanh toán',waiting:'Đang chờ thanh toán',paid:'Đã thanh toán',failed:'Thất bại/hết hạn'};
+const raw=[['Air Runner Pro','Nike',2450000,['Đen','Trắng','Đỏ']],['Ultra Boost Lite','Adidas',3200000,['Đen','Xám']],['Suede Classic','Puma',1890000,['Xanh','Đen']],['Gel Kayano Run','Asics',2990000,['Xanh','Trắng']],['574 Core','New Balance',2290000,['Xám','Đỏ']],['Court Vision','Nike',1650000,['Trắng','Đen']],['Forum Low','Adidas',2150000,['Trắng','Xanh']],['RS-X Speed','Puma',2590000,['Đỏ','Xám']]];
+let P=raw.map((r,i)=>{const stock={};r[3].forEach(c=>SIZES.forEach(s=>stock[c+'-'+s]=(i*7+s*3+c.length)%9<2?0:(i+s)%7+2));return{id:i+1,name:r[0],brand:r[1],price:r[2],colors:r[3],stock,hidden:false}});
+let S={view:'shop',role:'guest',cart:[],orders:[],f:{q:'',brand:'',size:0,color:'',price:'',sort:''},page:1,tab:'prod',of:'',oid:1,pay:null};
+const shoe=c=>`<svg viewBox="0 0 200 100" width="100%" role="img" aria-label="Giày"><path d="M10 68Q12 40 40 38L70 40Q85 18 112 38L150 50Q190 55 192 74V80H10Z" fill="${COL[c]||c}" stroke="#0005"/><rect x="8" y="76" width="186" height="11" rx="5" fill="#fff" stroke="#0004"/></svg>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
+function go(v){S.view=v;if(v!=='shop')S.page=S.page;render();scrollTo(0,0)}
+function setRole(r){S.role=r;if(r!=='admin'&&S.view==='admin')S.view='shop';render()}
+function nav(){const l=[['shop','Cửa hàng'],['orders','Đơn hàng của tôi']];if(S.role==='admin')l.push(['admin','Quản trị']);$('#nav').innerHTML=l.map(x=>`<a class="${S.view===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</a>`).join('');$('#cc').textContent=S.cart.reduce((a,i)=>a+i.q,0);$('#role').value=S.role}
+function render(){nav();({shop,cart,orders,admin})[S.view]()}
+/* ---------- UC-03 lọc & tìm ---------- */
+function shop(){const f=S.f;let L=P.filter(p=>!p.hidden&&(!f.q||(p.name+p.brand).toLowerCase().includes(f.q.toLowerCase()))&&(!f.brand||p.brand===f.brand)&&(!f.color||p.colors.includes(f.color))&&(!f.size||p.colors.some(c=>p.stock[c+'-'+f.size]>0))&&(!f.price||(([a,b])=>p.price>=a&&p.price<b)(f.price.split('-').map(Number))));
+ if(f.sort)L.sort((a,b)=>f.sort==='asc'?a.price-b.price:b.price-a.price);
+ const pg=6,tp=Math.max(1,Math.ceil(L.length/pg));if(S.page>tp)S.page=1;const V=L.slice((S.page-1)*pg,S.page*pg);
+ const brands=[...new Set(P.map(p=>p.brand))];
+ $('#app').innerHTML=`<div class="hero"><h1>Giày thể thao chính hãng</h1><div>Chọn size 36–45 · Thanh toán COD hoặc QR PayOS · Giao toàn quốc</div></div>
+ <div class="lay"><aside class="card"><h3>Bộ lọc</h3><input id="q" placeholder="Tìm tên / thương hiệu" value="${f.q}" oninput="S.f.q=this.value;S.page=1;shop();$('#q').focus();$('#q').setSelectionRange(99,99)" style="width:100%">
+ <label>Thương hiệu</label><select onchange="S.f.brand=this.value;S.page=1;shop()" style="width:100%"><option value="">Tất cả</option>${brands.map(b=>`<option ${f.brand===b?'selected':''}>${b}</option>`).join('')}</select>
+ <label>Kích cỡ</label><div class="chips">${SIZES.map(s=>`<span class="chip ${f.size===s?'on':''}" onclick="S.f.size=${f.size===s?0:s};S.page=1;shop()">${s}</span>`).join('')}</div>
+ <label>Màu sắc</label><div class="chips">${Object.keys(COL).map(c=>`<span class="chip ${f.color===c?'on':''}" onclick="S.f.color='${f.color===c?'':c}';S.page=1;shop()"><i class="dot" style="background:${COL[c]}"></i>${c}</span>`).join('')}</div>
+ <label>Khoảng giá</label><select onchange="S.f.price=this.value;S.page=1;shop()" style="width:100%">${[['','Tất cả'],['0-2000000','Dưới 2 triệu'],['2000000-3000000','2 – 3 triệu'],['3000000-99999999','Trên 3 triệu']].map(o=>`<option value="${o[0]}" ${f.price===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+ <label>Sắp xếp</label><select onchange="S.f.sort=this.value;shop()" style="width:100%"><option value="">Mặc định</option><option value="asc" ${f.sort==='asc'?'selected':''}>Giá tăng dần</option><option value="desc" ${f.sort==='desc'?'selected':''}>Giá giảm dần</option></select>
+ <p><button onclick="S.f={q:'',brand:'',size:0,color:'',price:'',sort:''};S.page=1;shop()">Xóa lọc</button></p></aside>
+ <section><div class="mu" style="margin-bottom:8px">${L.length} sản phẩm</div><div class="grid">${V.map(p=>`<div class="card pc" onclick="detail(${p.id})"><div class="im">${shoe(p.colors[0])}</div><div class="in"><div class="mu">${p.brand}</div><b>${p.name}</b><div class="pr">${fmt(p.price)}</div><div>${p.colors.map(c=>`<i class="dot" style="background:${COL[c]}"></i>`).join('')}</div></div></div>`).join('')||'<div class="card">Không có sản phẩm phù hợp.</div>'}</div>
+ <div class="row" style="justify-content:center;margin-top:14px">${Array.from({length:tp},(_,i)=>`<button class="${S.page===i+1?'p':''}" onclick="S.page=${i+1};shop()">${i+1}</button>`).join('')}</div></section></div>`}
+/* ---------- chi tiết + UC-04 giỏ ---------- */
+let D={};
+function detail(id){D={id,c:P.find(p=>p.id===id).colors[0],s:0,q:1};dm()}
+function dm(){const p=P.find(x=>x.id===D.id);let o=$('#ov');if(!o){o=document.createElement('div');o.id='ov';o.className='ov';o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o)}
+ const st=D.s?p.stock[D.c+'-'+D.s]:null;
+ o.innerHTML=`<div class="card md"><div class="row"><h3 class="sp">${p.name}</h3><button onclick="$('#ov').remove()">✕</button></div><div style="max-width:320px;margin:auto">${shoe(D.c)}</div><div class="mu">${p.brand}</div><div class="pr" style="font-size:20px">${fmt(p.price)}</div>
+ <label>Màu</label><div class="chips">${p.colors.map(c=>`<span class="chip ${D.c===c?'on':''}" onclick="D.c='${c}';D.s=0;dm()"><i class="dot" style="background:${COL[c]}"></i>${c}</span>`).join('')}</div>
+ <label>Kích cỡ</label><div class="chips">${SIZES.map(s=>`<span class="chip ${D.s===s?'on':''} ${p.stock[D.c+'-'+s]>0?'':'x'}" onclick="D.s=${s};dm()">${s}</span>`).join('')}</div>
+ <div class="mu">${D.s?(st>0?`Còn ${st} đôi`:'Hết hàng'):'Chọn size để xem tồn kho'}</div>
+ <div class="row" style="margin-top:10px"><input type="number" min="1" value="${D.q}" style="width:80px" onchange="D.q=Math.max(1,+this.value||1)"><button class="p" onclick="addCart()">Thêm vào giỏ</button></div></div>`}
+function addCart(){const p=P.find(x=>x.id===D.id);if(!D.s)return toast('Vui lòng chọn kích cỡ');const st=p.stock[D.c+'-'+D.s],k=S.cart.find(i=>i.id===p.id&&i.c===D.c&&i.s===D.s),have=k?k.q:0;if(have+D.q>st)return toast('Vượt quá tồn kho (còn '+st+')');k?k.q+=D.q:S.cart.push({id:p.id,c:D.c,s:D.s,q:D.q});$('#ov').remove();toast('Đã thêm vào giỏ');nav()}
+const total=()=>S.cart.reduce((a,i)=>a+P.find(p=>p.id===i.id).price*i.q,0);
+function cart(){$('#app').innerHTML=`<div class="card"><h3>Giỏ hàng</h3>${S.cart.length?`<div class="tw"><table><tr><th>Sản phẩm</th><th>Màu/Size</th><th>Đơn giá</th><th>SL</th><th></th></tr>${S.cart.map((i,x)=>{const p=P.find(q=>q.id===i.id);return`<tr><td>${p.name}</td><td>${i.c} / ${i.s}</td><td>${fmt(p.price)}</td><td><input type="number" min="1" value="${i.q}" style="width:64px" onchange="qty(${x},this.value)"></td><td><button class="d" onclick="S.cart.splice(${x},1);cart();nav()">Xóa</button></td></tr>`}).join('')}</table></div><h3 style="margin-top:12px">Tổng: <span class="pr">${fmt(total())}</span></h3>
+ <h3>Thông tin giao nhận &amp; thanh toán</h3><div class="row"><input id="nm" placeholder="Họ tên"><input id="ph" placeholder="Số điện thoại"></div><input id="ad" placeholder="Địa chỉ nhận hàng" style="width:100%;margin-top:8px">
+ <label>Phương thức thanh toán</label><select id="pm"><option value="cod">Tiền mặt khi nhận hàng (COD)</option><option value="payos">PayOS – quét mã QR ngân hàng</option></select>
+ <p><button class="p" onclick="order()">Đặt hàng</button></p>`:'<p class="mu">Giỏ hàng trống.</p><button class="p" onclick="go(\'shop\')">Tiếp tục mua sắm</button>'}</div>`}
+function qty(x,v){const i=S.cart[x],p=P.find(q=>q.id===i.id);v=Math.max(1,+v||1);if(v>p.stock[i.c+'-'+i.s]){toast('Vượt quá tồn kho');}else i.q=v;cart()}
+/* ---------- UC-05/08 đặt hàng, giữ kho nguyên tử ---------- */
+function order(){if(S.role==='guest')return toast('Vui lòng đăng nhập (chọn vai trò phía trên)');const nm=$('#nm').value.trim(),ph=$('#ph').value.trim(),ad=$('#ad').value.trim();if(!nm||!/^0\d{9}$/.test(ph)||!ad)return toast('Nhập đủ họ tên, SĐT 10 số và địa chỉ');
+ for(const i of S.cart){const p=P.find(q=>q.id===i.id);if(p.stock[i.c+'-'+i.s]<i.q){return toast('Không đủ hàng: '+p.name+' '+i.c+'/'+i.s+' – đơn không được tạo')}}
+ S.cart.forEach(i=>P.find(q=>q.id===i.id).stock[i.c+'-'+i.s]-=i.q);
+ const m=$('#pm').value,o={id:'DH'+String(S.oid++).padStart(4,'0'),items:S.cart.map(i=>({...i,n:P.find(q=>q.id===i.id).name,pr:P.find(q=>q.id===i.id).price})),total:total(),nm,ph,ad,m,st:'pending',ps:m==='cod'?'unpaid':'waiting',exp:m==='payos'?Date.now()+15*60000:0,restocked:false,log:['Tạo đơn']};
+ S.orders.unshift(o);S.cart=[];S.view='orders';render();toast('Đặt hàng thành công '+o.id)}
+function restock(o){if(o.restocked)return;o.items.forEach(i=>P.find(q=>q.id===i.id).stock[i.c+'-'+i.s]+=i.q);o.restocked=true;o.log.push('Hoàn kho (1 lần)')}
+setInterval(()=>{let ch=0;S.orders.forEach(o=>{if(o.ps==='waiting'&&o.exp&&Date.now()>o.exp){o.ps='failed';o.st='expired';restock(o);ch=1}});if(ch||S.pay)if(S.view==='orders'&&!$('#ov'))orders();const t=$('#cd');if(t&&S.pay){const o=S.orders.find(x=>x.id===S.pay),s=Math.max(0,Math.round((o.exp-Date.now())/1000));t.textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}},1000);
+/* ---------- UC-07 đơn hàng khách ---------- */
+const badge=o=>`<span class="bg">${ST[o.st]}</span> <span class="bg ${o.ps==='paid'?'ok':o.ps==='failed'?'er':''}">${PS[o.ps]}</span>`;
+function orders(){const L=S.orders;$('#app').innerHTML=`<div class="card"><h3>Lịch sử &amp; trạng thái đơn hàng</h3>${S.role==='guest'?'<p class="mu">Hãy đăng nhập để xem đơn hàng.</p>':L.length?L.map(o=>`<div class="card" style="margin-bottom:10px"><div class="row"><b>${o.id}</b>${badge(o)}<span class="sp"></span><b class="pr">${fmt(o.total)}</b></div><div class="mu">${o.items.map(i=>`${i.n} (${i.c}/${i.s}) ×${i.q}`).join(' · ')}</div><div class="mu">${o.m==='cod'?'COD':'PayOS'} · ${o.nm} · ${o.ad}</div>${o.ps==='waiting'?`<p><button class="p" onclick="payos('${o.id}')">Thanh toán QR PayOS</button></p>`:''}</div>`).join(''):'<p class="mu">Chưa có đơn hàng.</p>'}</div>`}
+function payos(id){S.pay=id;const o=S.orders.find(x=>x.id===id),ov=document.createElement('div');ov.id='ov';ov.className='ov';const cells=Array.from({length:225},(_,i)=>((i*7+i%15*3+id.length*5)%5<2)?'#000':'#fff').map((c,i)=>`<rect x="${i%15*8}" y="${(i/15|0)*8}" width="8" height="8" fill="${c}"/>`).join('');
+ ov.innerHTML=`<div class="card md" style="text-align:center"><h3>Quét mã QR để thanh toán (giả lập PayOS)</h3><svg viewBox="0 0 120 120" width="180" style="background:#fff;padding:6px;border-radius:8px">${cells}</svg><p>Đơn ${o.id} · <b>${fmt(o.total)}</b><br>Hết hạn sau <b id="cd">15:00</b></p><div class="row" style="justify-content:center"><button class="p" onclick="webhook('${id}')">Mô phỏng Webhook hợp lệ</button><button onclick="webhook('${id}',1)">Gửi lại (trùng lặp)</button><button onclick="S.pay=null;$('#ov').remove()">Đóng</button></div></div>`;document.body.appendChild(ov)}
+function webhook(id,dup){const o=S.orders.find(x=>x.id===id);if(o.ps==='paid')return toast('Webhook trùng lặp – bỏ qua (idempotent)');if(o.ps!=='waiting')return toast('Đơn đã hết hạn – ghi nhận giao dịch ngoại lệ để Admin đối soát');o.ps='paid';o.log.push('PayOS: đã thanh toán');S.pay=null;$('#ov')&&$('#ov').remove();toast('Thanh toán thành công');orders()}
+/* ---------- UC-06/07/08 quản trị ---------- */
+function admin(){const t=S.tab;$('#app').innerHTML=`<div class="row" style="margin-bottom:10px"><button class="${t==='prod'?'p':''}" onclick="S.tab='prod';admin()">Sản phẩm &amp; tồn kho</button><button class="${t==='ord'?'p':''}" onclick="S.tab='ord';admin()">Duyệt đơn hàng</button></div>`+(t==='prod'?`<div class="card tw"><table><tr><th>Sản phẩm</th><th>Hãng</th><th>Giá</th><th>Tổng tồn</th><th>Trạng thái</th><th></th></tr>${P.map(p=>`<tr><td>${p.name}</td><td>${p.brand}</td><td>${fmt(p.price)}</td><td>${Object.values(p.stock).reduce((a,b)=>a+b,0)}</td><td>${p.hidden?'Ngừng kinh doanh':'Đang bán'}</td><td><button onclick="P.find(x=>x.id===${p.id}).hidden^=1;admin()">${p.hidden?'Bán lại':'Ẩn'}</button> <button onclick="addStock(${p.id})">+5 mọi size</button></td></tr>`).join('')}</table></div><p class="mu">Sản phẩm đã có đơn chỉ được ẩn, không xóa cứng.</p>`:`<div class="card"><div class="row"><label style="margin:0">Lọc trạng thái</label><select onchange="S.of=this.value;admin()"><option value="">Tất cả</option>${Object.keys(ST).map(k=>`<option value="${k}" ${S.of===k?'selected':''}>${ST[k]}</option>`).join('')}</select></div><div class="tw"><table><tr><th>Mã</th><th>Khách</th><th>Tổng</th><th>Trạng thái</th><th>Thao tác</th></tr>${S.orders.filter(o=>!S.of||o.st===S.of).map(o=>`<tr><td>${o.id}</td><td>${o.nm}</td><td>${fmt(o.total)}</td><td>${badge(o)}</td><td>${act(o)}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">Chưa có đơn.</td></tr>'}</table></div></div>`)}
+function act(o){const b=(l,s,c)=>`<button class="${c||''}" onclick="setSt('${o.id}','${s}')">${l}</button> `;if(o.st==='pending')return b('Xác nhận','confirmed','p')+b('Hủy','cancelled','d');if(o.st==='confirmed')return b('Giao hàng','shipping','p')+b('Hủy','cancelled','d');if(o.st==='shipping')return b('Hoàn thành','done','p');return'<span class="mu">—</span>'}
+function setSt(id,s){const o=S.orders.find(x=>x.id===id);o.st=s;o.log.push('Admin → '+ST[s]);if(s==='cancelled'){restock(o);if(o.ps==='waiting')o.ps='failed'}if(s==='done'&&o.m==='cod')o.ps='paid';admin()}
+function addStock(id){const p=P.find(x=>x.id===id);Object.keys(p.stock).forEach(k=>p.stock[k]+=5);admin();toast('Đã nhập bổ sung kho')}
+render();
+</script>
+</body>
+</html>
